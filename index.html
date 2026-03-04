@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-HK" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鐵路戀曲：由上水往金鐘 | 互動敘事腳本</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        'paper': '#F7F5F0', // Light warm background
+                        'ink': '#2D2D2D',   // Soft black text
+                        'yellow-head': '#D4A373', // 2005 Nostalgia
+                        'r-train': '#8D99AE',     // 2018 Transition
+                        'admiralty': '#4A6FA5',   // 2022 Cold/Ocean
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F7F5F0;
+            color: #2D2D2D;
+        }
+        .fade-in {
+            animation: fadeIn 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Chart Container Requirements */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh;
+            max-height: 450px;
+            min-height: 300px;
+        }
+        
+        /* Custom Scrollbar for elegance */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+        /* Cinematic spacing */
+        .cinematic-text {
+            line-height: 2.2;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body class="font-serif antialiased selection:bg-yellow-head selection:text-white">
+
+    <!-- Chosen Palette: Warm Paper & Urban Transitions (Paper #F7F5F0, Ink #2D2D2D, Yellow Head #D4A373, R-Train #8D99AE, Admiralty #4A6FA5) -->
+    
+    <!-- Application Structure Plan: 
+    The SPA is structured as a linear, scrolling "interactive journey" to mirror the train ride and the narrative arc, prioritizing emotional resonance and user pacing. 
+    1. Hero Section: Sets the cinematic tone (Makoto Shinkai/Hou Hsiao-hsien) with title and premise.
+    2. Data Narrative (Chart Section): Quantifies the abstract concept of "efficiency vs. connection", providing an analytical entry point before the qualitative story.
+    3. Interactive Script (Timeline): The core interactive component. A visual railway line where users click stations (years) to load the corresponding story chapter. This non-linear exploration allows comparing eras.
+    4. The Crossroads (Ending Selector): An interactive mechanism forcing the user to make the narrative choice, culminating the experience in user agency. 
+    This structure was chosen to transform a static text document into an experiential timeline, guiding the user from analytical overview to deep, personalized emotional engagement. -->
+
+    <!-- Visualization & Content Choices: 
+    1. Report Info: Overall thematic conflict (Faster trains = Further hearts).
+       Goal: Compare physical efficiency vs. psychological distance over time.
+       Viz Method: Line/Area Dual-Axis Chart.
+       Interaction: Hover tooltips to reveal specific era data.
+       Justification: Translates literary subtext into a clear, visual data trend.
+       Library: Chart.js (NO SVG/Mermaid).
+    2. Report Info: Chronological narrative chapters (2005, 2018, 2022).
+       Goal: Organize and present qualitative story text.
+       Viz Method: Interactive CSS Timeline with dynamic text rendering.
+       Interaction: Clickable "station" nodes to switch content.
+       Justification: Emulates a train journey; allows pacing control (Hou Hsiao-hsien's "empty space" via user-controlled reading time).
+       Library: Vanilla JS DOM manipulation + Tailwind CSS.
+    3. Report Info: Divergent Endings (A/B).
+       Goal: Engage user in the final outcome.
+       Viz Method: Side-by-side decision buttons leading to full-screen focused text.
+       Interaction: Click selection to reveal hidden content.
+       Justification: Increases emotional investment by making the user an active participant in the script's resolution. 
+       Library: Vanilla JS DOM manipulation. -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header / Hero Section -->
+    <header class="min-h-[80vh] flex flex-col justify-center items-center px-6 text-center relative border-b border-stone-200">
+        <div class="max-w-3xl fade-in">
+            <h2 class="text-sm tracking-widest text-stone-500 mb-4 font-sans uppercase">互動敘事腳本展覽</h2>
+            <h1 class="text-4xl md:text-6xl font-bold mb-6 text-ink leading-tight">鐵路戀曲：<br/><span class="text-3xl md:text-5xl font-normal text-stone-600">由上水往金鐘</span></h1>
+            <p class="text-lg md:text-xl text-stone-600 cinematic-text mb-8">
+                「鐵路是為了把人連繫在一起，還是為了把人送往不同的命運？」
+            </p>
+            <div class="flex flex-col items-center gap-2 text-sm text-stone-500 font-sans mt-12">
+                <span>風格參考：新海誠（距離感與光影）、侯孝賢（長鏡頭式的凝視與留白）</span>
+                <span>向下滑動開始旅程</span>
+                <div class="w-[1px] h-12 bg-stone-400 mt-4 animate-bounce"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Analytical Section: The Cost of Efficiency -->
+    <section class="py-24 px-6 border-b border-stone-200" id="data-section">
+        <div class="max-w-4xl mx-auto">
+            <h3 class="text-2xl font-bold mb-4 text-center">數據視角：效率與距離的悖論</h3>
+            <p class="text-center text-stone-600 mb-12 font-sans max-w-2xl mx-auto">
+                本區塊以量化圖表解構文本的核心衝突。隨著東鐵線的現代化與過海段通車，我們觀察到物理通勤時間（綠線）逐漸縮短，但兩位主角之間的心理距離（藍線）卻呈現反向的飆升。這是一個關於「城市效率抹殺緩衝溫柔」的數據隱喻。
+            </p>
+            
+            <!-- Chart Container -->
+            <div class="chart-container">
+                <canvas id="romanceChart"></canvas>
+            </div>
+            
+            <p class="text-center text-xs text-stone-400 mt-6 font-sans">
+                * 互動提示：游標懸停於節點上可查看不同年份的狀態數值與註解。
+            </p>
+        </div>
+    </section>
+
+    <!-- Interactive Script Section: The Timeline -->
+    <section class="py-24 px-6 min-h-screen flex flex-col" id="script-section">
+        <div class="max-w-4xl mx-auto w-full">
+            <div class="text-center mb-16">
+                <h3 class="text-2xl font-bold mb-4">劇本閱覽：時間的車廂</h3>
+                <p class="text-stone-600 font-sans">
+                    請點擊下方的「時間車站」，跟隨阿朗與詩敏的腳步，從黃頭列車的喧囂，走向過海段的無痛直達。請在此處放慢閱讀速度，感受字裡行間的留白。
+                </p>
+            </div>
+
+            <!-- CSS Timeline (No SVG) -->
+            <div class="relative w-full mb-16 px-4 md:px-12">
+                <!-- Track Line -->
+                <div class="absolute top-1/2 left-0 w-full h-1 bg-stone-300 -translate-y-1/2 rounded"></div>
+                <!-- Active Track Line (Dynamic) -->
+                <div id="progress-line" class="absolute top-1/2 left-0 h-1 bg-ink -translate-y-1/2 rounded transition-all duration-700" style="width: 0%;"></div>
+                
+                <div class="relative flex justify-between items-center z-10 font-sans text-sm">
+                    <!-- Station 1 -->
+                    <div class="flex flex-col items-center cursor-pointer group" onclick="loadChapter(0)">
+                        <div id="node-0" class="w-6 h-6 rounded-full bg-paper border-4 border-ink transition-colors duration-300 group-hover:bg-yellow-head"></div>
+                        <span class="mt-4 font-bold text-ink">2005</span>
+                        <span class="text-stone-500 text-xs">黃頭歲月</span>
+                    </div>
+                    <!-- Station 2 -->
+                    <div class="flex flex-col items-center cursor-pointer group" onclick="loadChapter(1)">
+                        <div id="node-1" class="w-6 h-6 rounded-full bg-paper border-4 border-stone-300 transition-colors duration-300 group-hover:bg-r-train"></div>
+                        <span class="mt-4 font-bold text-stone-400 transition-colors duration-300" id="label-1">2018</span>
+                        <span class="text-stone-400 text-xs transition-colors duration-300" id="sub-1">城市發展</span>
+                    </div>
+                    <!-- Station 3 -->
+                    <div class="flex flex-col items-center cursor-pointer group" onclick="loadChapter(2)">
+                        <div id="node-2" class="w-6 h-6 rounded-full bg-paper border-4 border-stone-300 transition-colors duration-300 group-hover:bg-admiralty"></div>
+                        <span class="mt-4 font-bold text-stone-400 transition-colors duration-300" id="label-2">2022</span>
+                        <span class="text-stone-400 text-xs transition-colors duration-300" id="sub-2">一站直達</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Display Area -->
+            <div id="chapter-content" class="bg-white p-8 md:p-12 shadow-sm border border-stone-100 rounded-lg min-h-[400px] transition-opacity duration-1000">
+                <!-- Dynamic Content Loads Here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- The Crossroads: Interactive Ending -->
+    <section class="py-32 px-6 bg-stone-100 border-t border-stone-200" id="ending-section">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold mb-4">結局分歧點</h3>
+                <p class="text-stone-600 font-sans mb-8">
+                    站在金鐘站巨大的中庭下，列車即將開出。命運的軌道在此交匯，請作為敘事者，為他們選擇最後的月台。
+                </p>
+            </div>
+
+            <!-- Decision Buttons -->
+            <div id="decision-buttons" class="grid grid-cols-1 md:grid-cols-2 gap-6 font-sans">
+                <button onclick="showEnding('A')" class="group p-8 bg-white border border-stone-200 rounded-lg hover:border-admiralty hover:shadow-md transition-all text-left flex flex-col h-full">
+                    <span class="text-xs tracking-widest text-admiralty uppercase mb-2">結局 A</span>
+                    <h4 class="text-2xl font-bold text-ink mb-2 group-hover:text-admiralty transition-colors">平行線 (Parallel Lines)</h4>
+                    <p class="text-stone-500 mt-auto">「效率抹殺了緩衝的溫柔。」<br>選擇順應城市的節奏，匯入金鐘的人潮。</p>
+                </button>
+
+                <button onclick="showEnding('B')" class="group p-8 bg-white border border-stone-200 rounded-lg hover:border-yellow-head hover:shadow-md transition-all text-left flex flex-col h-full">
+                    <span class="text-xs tracking-widest text-yellow-head uppercase mb-2">結局 B</span>
+                    <h4 class="text-2xl font-bold text-ink mb-2 group-hover:text-yellow-head transition-colors">轉乘站 (Interchange)</h4>
+                    <p class="text-stone-500 mt-auto">「混亂中的一次停頓。」<br>選擇在高速運轉中拉住彼此，逆流而上。</p>
+                </button>
+            </div>
+
+            <!-- Ending Display Area -->
+            <div id="ending-display" class="hidden mt-16 p-8 md:p-12 bg-white border border-stone-200 rounded-lg fade-in">
+                <!-- Dynamic Ending Content -->
+            </div>
+            
+            <div id="reset-btn-container" class="hidden text-center mt-8">
+                <button onclick="resetEnding()" class="text-stone-500 hover:text-ink font-sans text-sm underline underline-offset-4">重新選擇</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 text-center text-stone-400 font-sans text-xs border-t border-stone-200">
+        <p>互動敘事腳本概念展示</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- DATA STORAGE ---
+        const chapters = [
+            {
+                title: "第一章：黃頭歲月",
+                subtitle: "那時的我們還沒有冷氣槽的聲音大",
+                meta: "時間：2005年 | 地點：上水站 → 紅磡站 | 列車型號：第一代電氣化列車（黃頭）",
+                themeColor: "text-yellow-head",
+                content: `
+                    <p class="mb-6 cinematic-text">那一年，上水還沒有那麼多藥房，彩園邨的走廊還能聽見蟬鳴。</p>
+                    <p class="mb-6 cinematic-text">阿朗和詩敏總是搭早上七點半的那班車。那時候的「黃頭」列車，車廂連接處有著面對面的座位。那是他們的專屬座位。</p>
+                    <p class="mb-6 cinematic-text">「黃頭」的避震不好，經過大學站那個著名的急彎時，整個車廂會發出「咣當、咣當」的金屬撞擊聲，連說話都要扯著嗓子。但阿朗喜歡這種噪音，因為這讓他有理由靠詩敏更近一點。</p>
+                    <div class="pl-6 border-l-2 border-yellow-head my-8 italic text-stone-600">
+                        <p>「你看，吐露港。」阿朗指著窗外。<br>海面是灰藍色的，早晨的霧氣還沒散去。</p>
+                        <p class="mt-4">「好遠啊。」詩敏看著手錶，「去到紅磡還要轉隧巴，回到學校都九點了。」<br>
+                        「遠才好。」阿朗從書包拿出一半的有線耳機遞給她，「遠，這首歌才聽得完。」</p>
+                    </div>
+                    <p class="mb-6 cinematic-text">那時候的45分鐘，是一段真空的時光。手機只能用來傳SMS，沒有社交媒體的焦慮，沒有即時通訊的連環轟炸。在搖晃的、泛著微黃燈光的車廂裡，他們共享著同一份早餐的三文治，討論著並不切實際的未來。</p>
+                    <p class="cinematic-text font-bold text-ink">那時他們以為，鐵路是為了把人連繫在一起而存在的。他們不知道，鐵路也是為了把人送往不同的命運而鋪設的。</p>
+                `
+            },
+            {
+                title: "第二章：城市發展",
+                subtitle: "被擠壓的九卡車",
+                meta: "時間：2018年 - 2021年 | 地點：大學站 / 城市變遷 | 列車型號：中期翻新列車（烏蠅頭） → R-Train",
+                themeColor: "text-r-train",
+                content: `
+                    <p class="mb-6 cinematic-text">不知從哪一年開始，上水的街道變了。拖著行李箱的人流像潮水一樣淹沒了舊墟。阿朗躲進了工廈，開了一間小小的木工室，每天與木屑和沉默為伍。他喜歡舊物，喜歡那些有紋理、有溫度的東西。</p>
+                    <p class="mb-6 cinematic-text">而詩敏，畢業後就像一顆高速運轉的齒輪，精準地嵌入了中環的金融機器裡。</p>
+                    <p class="mb-6 cinematic-text">鐵路也在變。12卡的「烏蠅頭」逐漸退役，換成了車身更寬、但車廂更短的9卡「R-Train」。為了配合將來的過海段，月台的標示改了，停車的位置變了。</p>
+                    <p class="mb-6 cinematic-text font-bold">他們偶爾還會在車上遇到，但已經不再並肩而坐。<br>車廂太擠了。</p>
+                    <p class="mb-6 cinematic-text">詩敏穿著俐落的套裝，單手抓著扶手，另一隻手快速地在手機上回覆電郵。她的眉頭總是緊鎖著，耳機裡不再是周杰倫，而是英語財經Podcast。</p>
+                    <p class="mb-6 cinematic-text">阿朗站在離她兩米遠的地方，隔著三個背著厚重背囊的陌生人。他看著詩敏的側臉，想叫她，但車廂裡的廣播太過清晰與頻繁：「請勿靠近車門」、「Please stand back from the train doors」。</p>
+                    <p class="mb-6 cinematic-text">現代化的列車太安靜了，安靜得容不下以前那種竊竊私語。冷氣強勁得讓人清醒，清醒地意識到，他們已經活在兩個不同的時區。</p>
+                    <div class="pl-6 border-l-2 border-r-train my-8 text-stone-600">
+                        <p class="italic">「上水，只是她睡覺的地方；她的靈魂，早已過海了。」阿朗這樣想著。</p>
+                    </div>
+                `
+            },
+            {
+                title: "第三章：過海段",
+                subtitle: "一站直達的陌生",
+                meta: "時間：2022年5月15日及之後 | 地點：金鐘站（超級轉車站） | 列車型號：R-Train (9卡車)",
+                themeColor: "text-admiralty",
+                content: `
+                    <p class="mb-6 cinematic-text">歷史性的一刻。新聞報導說：「百年鐵路，一程過海。」<br>紅磡站不再是終點，列車潛入黑暗的海底隧道，呼嘯著穿過維多利亞港，直插香港的心臟——金鐘。</p>
+                    <p class="mb-6 cinematic-text bg-stone-100 p-4 rounded font-sans text-sm text-stone-600 border border-stone-200">
+                        [訊息紀錄]<br>
+                        詩敏：「今晚在金鐘站等？我想把之前留在你那裡的舊書拿回來。」<br>
+                        阿朗：「好。L2大堂見。」
+                    </p>
+                    <p class="mb-6 cinematic-text">金鐘站的新擴建部分大得像一座地下宮殿。灰白色的牆身，流線型的天花，深不見底的扶手電梯。這裡沒有風，沒有陽光，只有恆溫的24度冷氣和永不停歇的廣播聲。</p>
+                    <p class="mb-6 cinematic-text">阿朗手裡緊緊攥著那幾本書，顯得格格不入。他看著詩敏從閘機走出來。她剪短了頭髮，妝容精緻，脖子上掛著職員證，手腕上戴著Apple Watch。她走過來的步伐很快，那是長期在中環行走練就的節奏。</p>
+                    <p class="mb-6 cinematic-text">阿朗下意識地看了一眼身後的列車。以前從上水到這裡，要轉車、要過海、要經歷重重波折，像是一場遠征。現在，只需一程車，40分鐘，無痛直達。</p>
+                    <div class="text-center my-10 py-6 border-y border-stone-200">
+                        <p class="text-xl text-admiralty font-bold">物理上的障礙消失了，心理上的鴻溝卻赤裸裸地展現出來。</p>
+                    </div>
+                `
+            }
+        ];
+
+        const endings = {
+            'A': {
+                title: "平行線 (Parallel Lines)",
+                subtitle: "效率抹殺了緩衝的溫柔",
+                colorClass: "text-admiralty",
+                borderClass: "border-admiralty",
+                content: `
+                    <p class="mb-6 cinematic-text">詩敏接過書，禮貌地笑了笑：「謝謝你特意拿過來。這車通了真方便，以後我們可以常約吃飯。」</p>
+                    <p class="mb-6 cinematic-text">那是一句客套話。阿朗聽得出來。<br>他們在附近的連鎖咖啡店坐了一會兒。詩敏的手機一直在震動，她不時低頭查看。</p>
+                    <div class="pl-6 border-l-2 border-admiralty my-8 italic text-stone-600">
+                        <p>「你木工室生意好嗎？」她問，眼神卻飄向窗外的大廈。</p>
+                        <p>「還好，最近在修復一批舊椅。」阿朗回答。</p>
+                        <p>「哦，那挺好的。」詩敏喝了一口咖啡，「其實你可以考慮轉型做一些現代簡約風的傢俱，放在IG上賣，應該更有市場。」</p>
+                    </div>
+                    <p class="mb-6 cinematic-text">阿朗看著她，突然明白了一件事。<br>過海段通車了，並不是為了把上水拉近金鐘，而是為了讓上水的人更有效率地變成金鐘的人。詩敏已經完成了這個轉化。她不再需要那45分鐘的車程來緩衝工作的疲憊，她已經與這座高速運轉的城市融為一體。</p>
+                    <p class="mb-6 cinematic-text">「我該回去了，還有個會。」詩敏站起來。<br>「好。」</p>
+                    <p class="mb-6 cinematic-text">阿朗目送她走進金鐘站繁忙的人潮中，像一滴水匯入大海，瞬間消失不見。<br>他轉身走向月台，看著顯示屏上的「往落馬洲/羅湖」。</p>
+                    <div class="mt-12 text-center text-stone-400 font-sans">
+                        <p class="mb-4 text-ink font-bold font-serif text-lg">路軌是平行的，雖然無限延伸，卻註定永不相交。</p>
+                        <p>(畫面淡出，聲音留下列車關門的警示音：Do-do-do-do-do...)</p>
+                    </div>
+                `
+            },
+            'B': {
+                title: "轉乘站 (Interchange)",
+                subtitle: "混亂中的一次停頓",
+                colorClass: "text-yellow-head",
+                borderClass: "border-yellow-head",
+                content: `
+                    <p class="mb-6 cinematic-text">詩敏接過書的時候，手微微顫抖了一下。<br>突然，一個人潮湧動的衝擊，一個趕時間的白領撞到了詩敏。她高跟鞋一歪，整個人向後倒去。</p>
+                    <p class="mb-6 cinematic-text">阿朗本能地伸出手，一把抓住了她的手臂，將她拉回自己身邊。<br>詩敏撞進了阿朗懷裡，聞到了他身上淡淡的、熟悉的木屑味。那是一種與金鐘這種「消毒水味」和「香水味」截然不同的氣息。</p>
+                    <p class="mb-6 cinematic-text font-bold">時間彷彿在這一秒停頓了。</p>
+                    <p class="mb-6 cinematic-text">詩敏抬起頭，眼眶突然紅了。她深吸了一口氣，像是溺水的人終於浮出水面。</p>
+                    <div class="pl-6 border-l-2 border-yellow-head my-8 italic text-stone-600">
+                        <p>「這裡好吵……」她小聲說，聲音裡帶著一絲久違的撒嬌與疲憊，「這裡的人走得好快，我好累。」</p>
+                        <p>阿朗沒有放手，只是輕輕地把她扶正：「那我們走慢一點。」</p>
+                        <p>「阿朗，」詩敏抓著他的衣袖，「我想回上水。我想吃石湖墟那家糖水，我想坐你的電單車吹吹風。」</p>
+                    </div>
+                    <p class="mb-6 cinematic-text">過海段通車了，世界變快了。但正因為世界太快，人們才更需要一個可以隨時停下來的「轉乘站」。金鐘不是終點，它是他們重新選擇方向的起點。</p>
+                    <p class="mb-6 cinematic-text">「下一班車還有兩分鐘。」阿朗看了看顯示屏，「我們回家。」<br>詩敏點了點頭，握住了阿朗的手。這一次，她沒有看手機。</p>
+                    <div class="mt-12 text-center text-stone-400 font-sans">
+                        <p class="mb-4 text-ink font-bold font-serif text-lg">世界再快，只要有人願意為你停下，這裡就是終點。</p>
+                        <p>(畫面定格在兩人牽手的背影，聲音響起溫柔的廣播：Next Station, Sheung Shui.)</p>
+                    </div>
+                `
+            }
+        };
+
+        // --- CORE LOGIC & STATE ---
+        let currentChapter = 0;
+
+        // Initialize Chapter Display
+        function loadChapter(index) {
+            currentChapter = index;
+            const contentDiv = document.getElementById('chapter-content');
+            const data = chapters[index];
+
+            // Re-trigger CSS Animation
+            contentDiv.classList.remove('fade-in');
+            void contentDiv.offsetWidth; // Trigger reflow
+            contentDiv.classList.add('fade-in');
+
+            // Build HTML
+            contentDiv.innerHTML = `
+                <div class="text-center mb-8 pb-8 border-b border-stone-100">
+                    <span class="text-xs font-sans text-stone-400 block mb-2">${data.meta}</span>
+                    <h4 class="text-3xl font-bold ${data.themeColor} mb-2">${data.title}</h4>
+                    <span class="text-lg text-stone-500">${data.subtitle}</span>
+                </div>
+                <div class="text-stone-700">
+                    ${data.content}
+                </div>
+            `;
+
+            // Update UI Timeline
+            updateTimeline(index);
+        }
+
+        function updateTimeline(index) {
+            // Update Line Progress
+            const progressLine = document.getElementById('progress-line');
+            const percentages = ['0%', '50%', '100%'];
+            progressLine.style.width = percentages[index];
+
+            // Reset all nodes
+            for(let i=0; i<3; i++) {
+                const node = document.getElementById(`node-${i}`);
+                const label = document.getElementById(`label-${i}`);
+                const sub = document.getElementById(`sub-${i}`);
+                
+                node.className = `w-6 h-6 rounded-full bg-paper border-4 transition-colors duration-300`;
+                label.className = `mt-4 font-bold transition-colors duration-300 text-stone-400`;
+                sub.className = `text-xs transition-colors duration-300 text-stone-400`;
+
+                if (i < index) {
+                    // Past nodes (Completed)
+                    node.classList.add('border-ink');
+                    label.classList.add('text-ink');
+                } else if (i === index) {
+                    // Current node
+                    node.classList.add('border-ink');
+                    label.classList.add('text-ink');
+                    sub.classList.add('text-ink');
+                } else {
+                    // Future nodes
+                    node.classList.add('border-stone-300');
+                }
+            }
+            
+            // Add specific active color
+            const colors = ['bg-yellow-head', 'bg-r-train', 'bg-admiralty'];
+            document.getElementById(`node-${index}`).classList.add(colors[index]);
+            document.getElementById(`node-${index}`).classList.remove('bg-paper');
+        }
+
+        // Initialize Ending Logic
+        function showEnding(choice) {
+            const data = endings[choice];
+            const buttonsDiv = document.getElementById('decision-buttons');
+            const displayDiv = document.getElementById('ending-display');
+            const resetBtn = document.getElementById('reset-btn-container');
+
+            // Hide buttons, show content
+            buttonsDiv.classList.add('hidden');
+            displayDiv.classList.remove('hidden');
+            resetBtn.classList.remove('hidden');
+
+            displayDiv.innerHTML = `
+                <div class="text-center mb-10 pb-6 border-b border-stone-100">
+                    <h4 class="text-3xl font-bold ${data.colorClass} mb-2">${data.title}</h4>
+                    <span class="text-lg text-stone-500">${data.subtitle}</span>
+                </div>
+                <div class="text-stone-700 border-l-4 ${data.borderClass} pl-6 md:pl-10">
+                    ${data.content}
+                </div>
+            `;
+            
+            // Scroll to ending smoothly
+            displayDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetEnding() {
+            document.getElementById('decision-buttons').classList.remove('hidden');
+            document.getElementById('ending-display').classList.add('hidden');
+            document.getElementById('reset-btn-container').classList.add('hidden');
+        }
+
+        // --- CHART.JS IMPLEMENTATION ---
+        function initChart() {
+            const ctx = document.getElementById('romanceChart').getContext('2d');
+            
+            // Chart.js requires specific configuration for responsive Canvas
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['2005 (黃頭時代)', '2018 (城市發展)', '2022 (過海段通車)'],
+                    datasets: [
+                        {
+                            label: '物理乘車時間 / 路線阻力 (分鐘)',
+                            data: [85, 55, 40], // Example data: Transport efficiency getting better
+                            borderColor: '#8D99AE',
+                            backgroundColor: 'rgba(141, 153, 174, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            yAxisID: 'y',
+                            fill: true,
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#8D99AE',
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        },
+                        {
+                            label: '主角心理距離 (疏離指數)',
+                            data: [10, 50, 95], // Example data: Emotional distance growing
+                            borderColor: '#D4A373', // Starts warm, gets cold contextually
+                            backgroundColor: 'rgba(212, 163, 115, 0)', // No fill to contrast
+                            borderWidth: 4,
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            yAxisID: 'y1',
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#D4A373',
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // CRITICAL for chart-container Tailwind sizing
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: { family: '"Noto Serif TC", serif', size: 14 },
+                                usePointStyle: true,
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(45, 45, 45, 0.9)',
+                            titleFont: { family: '"system-ui", sans-serif', size: 14 },
+                            bodyFont: { family: '"system-ui", sans-serif', size: 13 },
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) { label += ': '; }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y + (context.datasetIndex === 0 ? ' 分鐘' : ' / 100');
+                                    }
+                                    return label;
+                                },
+                                afterBody: function(context) {
+                                    const index = context[0].dataIndex;
+                                    const notes = [
+                                        "物理緩慢，但情感緊密。45分鐘是交流的溫床。",
+                                        "車速變快，車廂擠擁。沒有空間對話，開始產生隔閡。",
+                                        "一程過海，極致效率。省去了時間，卻也省去了陪伴。"
+                                    ];
+                                    return "\n" + notes[index];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: '"system-ui", sans-serif' } }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: '通車時間 (效率)',
+                                font: { family: '"system-ui", sans-serif', size: 12 }
+                            },
+                            min: 0,
+                            max: 100
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: '心理距離 (疏離感)',
+                                font: { family: '"system-ui", sans-serif', size: 12 }
+                            },
+                            min: 0,
+                            max: 100,
+                            grid: { drawOnChartArea: false } // only want the grid lines for one axis to show up
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadChapter(0); // Load first chapter
+            initChart();    // Render chart
+        });
+    </script>
+</body>
+</html>
